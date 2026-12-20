@@ -1,0 +1,31 @@
+name: Bauen
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    name: Android-App (APK)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: android } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - run: cp app/build/outputs/apk/release/app-release.apk SolarAkku.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: SolarAkku-apk, path: android/SolarAkku.apk }
+  firmware:
+    name: ESP32-Firmware kompilieren
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli lib install PubSubClient
+          arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir out firmware/SolarAkkuMonitor
+      - uses: actions/upload-artifact@v4
+        with: { name: firmware-bin, path: out/*.bin }

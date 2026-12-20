@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.SolarAkku" parent="android:Theme.Material.NoActionBar" />
+</resources>
