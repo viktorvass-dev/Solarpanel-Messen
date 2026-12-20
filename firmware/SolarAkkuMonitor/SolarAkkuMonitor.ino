@@ -216,8 +216,9 @@ void messen() {
   if (!sensorOk || !ina::ready()) return;
   float i, u;
   if (!ina::read(i, u)) return;
-  // Am Ausgang ist der Strom ein Verbrauch: intern als Entladung (negativ) zählen
-  if (!MESSUNG_AN_ZELLEN) i = -i;
+  // Am Ausgang fließt Strom nur zum Modem: immer als Verbrauch (negativ) zählen.
+  // Damit ist es egal, ob INPUT und OUTPUT vertauscht angeschlossen sind.
+  if (!MESSUNG_AN_ZELLEN) i = -fabsf(i);
 
   uint32_t jetzt = micros();
   double dt_h = (uint32_t)(jetzt - letzteMessung_us) / 3.6e9;  // Stunden

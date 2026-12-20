@@ -109,7 +109,7 @@ Datenverbrauch über 4G: mit 60 s Intervall rund **30–60 MB im Monat**. Wenn d
    `INA226 gefunden` → `MQTT verbinden … ok` → `Gesendet (ok): {...}`
    Zum Testen am PC verbindest du dich dafür einfach mit dem Modem-WLAN oder trägst vorübergehend dein Heim-WLAN ein.
 
-Wenn der Strom in der App **negativ** erscheint, sind INPUT und OUTPUT vertauscht. Entweder umklemmen, oder in `config.h` `STROM_VORZEICHEN` auf `-1` setzen und neu hochladen.
+Sind INPUT und OUTPUT am Sensor vertauscht, ist das bei der Messung am Ausgang egal: Die Firmware zählt den Strom immer als Verbrauch.
 
 ## 5. App installieren
 
