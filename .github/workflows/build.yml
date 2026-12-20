@@ -2,6 +2,8 @@ name: Bauen
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     name: Android-App (APK)
@@ -15,6 +17,14 @@ jobs:
       - run: cp app/build/outputs/apk/release/app-release.apk SolarAkku.apk
       - uses: actions/upload-artifact@v4
         with: { name: SolarAkku-apk, path: android/SolarAkku.apk }
+      - name: Als Download unter "Releases" bereitstellen
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v${{ github.run_number }}
+          name: Solar-Akku App (Build ${{ github.run_number }})
+          files: android/SolarAkku.apk
+          make_latest: true
   firmware:
     name: ESP32-Firmware kompilieren
     runs-on: ubuntu-latest

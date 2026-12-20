@@ -5,6 +5,6 @@ ESP32 + INA226 misst den Verbrauch am Ausgang des Solar-Akkus und schickt die We
 - **Anleitung:** [ANLEITUNG.md](ANLEITUNG.md)
 - **Firmware:** `firmware/SolarAkkuMonitor` (Arduino, C++)
 - **Android-App:** `android/`
-- **Fertige APK:** Reiter *Actions* → letzter Lauf "Bauen" → unten unter *Artifacts* "SolarAkku-apk"
+- **Fertige APK:** rechts unter *Releases* → neueste Version → `SolarAkku.apk`
 
 > Trag echte Passwörter nur lokal in `config.h` ein und lade sie nicht hier hoch.
