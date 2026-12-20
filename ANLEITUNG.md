@@ -70,7 +70,7 @@ Schritt für Schritt:
 5. Grove-Kabel in die Unit stecken, die vier Jumper-Enden wie in der Tabelle oben auf den ESP32. Die Pin-Namen stehen auf der Platine des Freenove-Boards.
 6. Noch **nichts** an den Akku stecken, erst die Firmware aufspielen (Abschnitt 4).
 
-Wenn die Firmware später "INA226 nicht gefunden" meldet: **gelb und weiß tauschen**. Das schadet nichts. Die Kabelfarben sind bei Grove-Kabeln nicht überall gleich belegt.
+Gelb und weiß vertauscht ist egal: Die Firmware probiert beim Start beide Belegungen und die üblichen Sensor-Adressen selbst aus.
 
 **Strom am ESP32:** Er braucht ca. 0,2–0,4 W, das ist rund 10–20 % von dem, was ein typisches 4G-Modem zieht. Dieser Anteil wird nicht mitgemessen, weil der ESP32 am USB-C hängt. Viele Akkus schalten einen Ausgang bei sehr kleinem Strom ab. Wenn der ESP32 nach ein paar Minuten ausgeht, ist das die Ursache.
 
@@ -131,7 +131,7 @@ Die App fragt nur, solange sie offen ist. Eine Push-Benachrichtigung bei "offlin
 
 | Meldung | Ursache |
 |---|---|
-| `INA226 NICHT gefunden` | Grove-Kabel falsch: gelb/weiß tauschen; 5V und GND prüfen |
+| `INA226 NICHT gefunden` | Rot (5V) oder schwarz (GND) sitzt nicht richtig, oder Grove-Stecker nicht ganz eingerastet |
 | `MQTT … fehlgeschlagen, Code 5` | Benutzer/Passwort falsch |
 | `MQTT … fehlgeschlagen, Code -2` | Kein Internet oder falsche Cluster URL |
 | App: "Broker-Adresse nicht gefunden" | Cluster URL in der App vertippt |

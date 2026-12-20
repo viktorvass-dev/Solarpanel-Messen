@@ -25,6 +25,7 @@
 //  Kleiner INA226-Treiber (nur was wir brauchen)
 // ---------------------------------------------------------------------
 namespace ina {
+  uint8_t adresse = INA226_ADRESSE;   // wird beim Start automatisch gesucht
   const uint8_t REG_CONFIG = 0x00;
   const uint8_t REG_SHUNT  = 0x01;
   const uint8_t REG_BUS    = 0x02;
@@ -32,7 +33,7 @@ namespace ina {
   const uint8_t REG_MANUF  = 0xFE;
 
   bool writeReg(uint8_t reg, uint16_t val) {
-    Wire.beginTransmission(INA226_ADRESSE);
+    Wire.beginTransmission(adresse);
     Wire.write(reg);
     Wire.write(val >> 8);
     Wire.write(val & 0xFF);
@@ -40,17 +41,40 @@ namespace ina {
   }
 
   bool readReg(uint8_t reg, uint16_t &val) {
-    Wire.beginTransmission(INA226_ADRESSE);
+    Wire.beginTransmission(adresse);
     Wire.write(reg);
     if (Wire.endTransmission(false) != 0) return false;
-    if (Wire.requestFrom((int)INA226_ADRESSE, 2) != 2) return false;
+    if (Wire.requestFrom((int)adresse, 2) != 2) return false;
     val = ((uint16_t)Wire.read() << 8) | Wire.read();
     return true;
   }
 
-  bool begin() {
+  bool gefunden() {
     uint16_t id;
-    if (!readReg(REG_MANUF, id) || id != 0x5449) return false;  // "TI"
+    return readReg(REG_MANUF, id) && id == 0x5449;  // "TI"
+  }
+
+  // Sucht den Sensor: beide Pin-Belegungen (gelb/weiß vertauscht ist also egal)
+  // und die üblichen Adressen 0x40, 0x41, 0x44, 0x45.
+  bool suchen() {
+    const int pins[2][2] = {{PIN_SDA, PIN_SCL}, {PIN_SCL, PIN_SDA}};
+    const uint8_t adressen[] = {INA226_ADRESSE, 0x40, 0x41, 0x44, 0x45};
+    for (int p = 0; p < 2; p++) {
+      Wire.end();
+      Wire.begin(pins[p][0], pins[p][1]);
+      for (uint8_t a : adressen) {
+        adresse = a;
+        if (gefunden()) {
+          Serial.printf("INA226 gefunden: SDA=GPIO%d, SCL=GPIO%d, Adresse 0x%02X\n", pins[p][0], pins[p][1], a);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  bool begin() {
+    if (!suchen()) return false;
     // Mittelung 128, Wandlungszeit 1,1 ms für Bus und Shunt, Dauerbetrieb.
     // Ergibt alle ca. 282 ms einen lückenlos gemittelten Messwert.
     // Das ist wichtig, weil 4G-Modems den Strom in kurzen Spitzen ziehen.
@@ -346,9 +370,8 @@ void setup() {
   Serial.println("\n=== SolarAkkuMonitor ===");
   setCpuFrequencyMhz(80);  // spart Strom, reicht völlig
 
-  Wire.begin(PIN_SDA, PIN_SCL);
   sensorOk = ina::begin();
-  Serial.println(sensorOk ? "INA226 gefunden" : "INA226 NICHT gefunden! SDA/SCL/VCC/GND prüfen.");
+  if (!sensorOk) Serial.println("INA226 NICHT gefunden! Rotes (5V) und schwarzes (GND) Kabel prüfen.");
 
   flash.begin("akku", false);
   laden();
